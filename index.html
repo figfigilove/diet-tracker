@@ -2223,6 +2223,25 @@ function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+// ============ Service Worker：保证打开即最新版本 + 离线可用 ============
+if ('serviceWorker' in navigator) {
+ let swReloading = false;
+ const hadController = !!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange', function() {
+  if (swReloading || !hadController) return;
+  swReloading = true;
+  location.reload();
+ });
+ window.addEventListener('load', function() {
+  navigator.serviceWorker.register('sw.js').then(function(reg) {
+   reg.update().catch(function() {});
+   document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') reg.update().catch(function() {});
+   });
+  }).catch(function() {});
+ });
+}
 </script>
 
 </body></html>
